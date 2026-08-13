@@ -1,0 +1,53 @@
+// classe Bola
+class Bola {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    this.vX = Math.random() * 10 - 5;
+    this.vY = Math.random() * 10 - 5;
+    this.tamanho = 50;
+  }
+
+  update() {
+    this.x += this.vX;
+    this.y += this.vY;
+
+    // se tocar na borda horizontal, reseta no meio da tela e inverte a velocidade horizontal
+    if (this.x > width || this.x < 0) {
+      this.x = width / 2;
+      this.y = height / 2;
+      this.vX *= -1;
+    }
+    // se tocar na borda vertical, inverte a velocidade vertical
+    if (this.y > height || this.y < 0) {
+      this.vY *= -1;
+    }
+  }
+
+  desenha() {
+    noStroke();
+    ellipse(this.x, this.y, this.tamanho, this.tamanho);
+  }
+}
+
+let bola;
+
+// Dica: selecione todo o código com Ctrl+A e depois use Ctrl+I para pedir uma refatoração ou melhoria ao editor/IA.
+
+// função setup do p5.js
+function setup() {
+  // cria o canvas com largura e altura da janela
+  createCanvas(800, 500);
+  bola = new Bola(200, 200);
+}   
+
+
+// função draw do p5.js
+function draw() {
+  // define a cor de fundo como preto
+  background(20, 20, 30);
+  // define a cor do traço como branco
+  strokeWeight(2);
+  bola.update();
+  bola.desenha();
+}
