@@ -1,15 +1,25 @@
 // Classe Raquete
 class Raquete {
-  constructor(x, y) {
+  constructor(x, y, controlaMouse = false) {
     this.x = x;
-    this.y = height / 2 - 50;
+    this.y = y;
     this.largura = 20;
     this.altura = 100;
+    this.controlaMouse = controlaMouse;
   }
 
   update() {
-    // Lógica de atualização da raquete
-    this.y = mouseY;
+    if (this.controlaMouse) {
+      this.y = mouseY - this.altura / 2;
+    } else {
+      // IA do computador: acompanha a bolinha
+      if (bola.y < this.y + this.altura / 2) {
+        this.y -= 5;
+      } else if (bola.y > this.y + this.altura / 2) {
+        this.y += 5;
+      }
+    }
+
     // limitar dentro da tela
     if (this.y < 0) {
       this.y = 0;
@@ -49,12 +59,17 @@ class Bola {
     if (this.y > height || this.y < 0) {
       this.vY *= -1;
     }
-    // se colisão com jogador1 considerando o raio da bola, inverte a velocidade horizontal
-    // o raio da bola é metade do seu tamanho
-    const colideNoX = this.x + this.tamanho / 2 > jogador1.x && this.x - this.tamanho / 2 < jogador1.x + jogador1.largura;
-    const colideNoY = this.y + this.tamanho / 2 > jogador1.y && this.y - this.tamanho / 2 < jogador1.y + jogador1.altura;     
-    if (colideNoX && colideNoY) {
-      this.vX *= -1;
+    // colisão com as raquetes
+    const raquetes = [jogador1, computador];
+
+    for (const raquete of raquetes) {
+      const colideNoX = this.x + this.tamanho / 2 > raquete.x && this.x - this.tamanho / 2 < raquete.x + raquete.largura;
+      const colideNoY = this.y + this.tamanho / 2 > raquete.y && this.y - this.tamanho / 2 < raquete.y + raquete.altura;
+
+      if (colideNoX && colideNoY) {
+        this.vX *= -1;
+        break;
+      }
     }
   }
 
@@ -66,6 +81,7 @@ class Bola {
 
 let bola;
 let jogador1;
+let computador;
 
 // Dica: selecione todo o código com Ctrl+A e depois use Ctrl+I para pedir uma refatoração ou melhoria ao editor/IA.
 
@@ -74,7 +90,8 @@ function setup() {
   // cria o canvas com largura e altura da janela
   createCanvas(800, 500);
   bola = new Bola(200, 200);
-  jogador1 = new Raquete(50, height / 2 - 50);
+  jogador1 = new Raquete(50, height / 2 - 50, true);
+  computador = new Raquete(width - 70, height / 2 - 50, false);
 }   
 
 
@@ -88,4 +105,6 @@ function draw() {
   bola.desenha();
   jogador1.update();
   jogador1.desenha();
+  computador.update();
+  computador.desenha();     
 }
